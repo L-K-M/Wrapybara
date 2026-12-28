@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.2.0 - 2026-12-27
+
 - Update checks now use the shared Updraft package, like the sibling apps.
   Downloads are verified (HTTPS GitHub hosts including redirects, exact size,
   SHA-256 when the release publishes one) and carry the quarantine attribute
