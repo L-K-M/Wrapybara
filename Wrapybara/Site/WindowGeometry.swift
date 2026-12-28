@@ -70,10 +70,9 @@ struct WindowGeometry: Codable, Equatable {
 
     /// The frame to bring the window back at, given the screens that exist now.
     ///
-    /// - The saved screen still exists (same global frame) and the saved frame is
-    ///   on it: the saved frame, unchanged — the display arrangement it was saved
-    ///   under still holds.
-    /// - It doesn't (display unplugged, displays rearranged): the saved size,
+    /// - Keep the saved frame when its screen still exists and the entire window
+    ///   fits across the current displays, including a window spanning two screens.
+    /// - Otherwise (display unplugged, displays rearranged) use the saved size,
     ///   moved whole onto the screen the saved frame overlapped the most — or the
     ///   first screen when it overlapped none — and pulled fully inside that
     ///   screen's *visible* frame. A window restored at the coordinates of a
@@ -81,7 +80,8 @@ struct WindowGeometry: Codable, Equatable {
     ///   unusable; both are prevented here rather than hoped away.
     func resolvedFrame(on screens: [Screen]) -> NSRect {
         guard !screens.isEmpty else { return frame }
-        if screens.contains(where: { $0.frame == screenFrame && $0.frame.intersects(frame) }) {
+        if screens.contains(where: { $0.frame == screenFrame && $0.frame.intersects(frame) }),
+           isFullyOnScreen(screens) {
             return frame
         }
         var best = screens[0]
@@ -94,6 +94,19 @@ struct WindowGeometry: Codable, Equatable {
             }
         }
         return frame.constrained(to: best.visibleFrame)
+    }
+
+    private func isFullyOnScreen(_ screens: [Screen]) -> Bool {
+        // Screen rectangles in the desktop layout are disjoint. Count a
+        // mirrored frame only once, and exclude any gaps between displays.
+        var seen: [NSRect] = []
+        var covered: CGFloat = 0
+        for screen in screens where !seen.contains(screen.frame) {
+            seen.append(screen.frame)
+            covered += Self.overlapArea(screen.frame, frame)
+        }
+        let area = frame.width * frame.height
+        return covered >= area - area.ulp * CGFloat(seen.count)
     }
 
     private static func overlapArea(_ a: NSRect, _ b: NSRect) -> CGFloat {
