@@ -5,6 +5,10 @@ Wrapybara is a Swift/Xcode macOS app whose only dependency is the first-party
 every change, and the release workflow produces an unsigned, ad-hoc-codesigned `.app`
 packaged as a `.zip` and `.dmg`, then publishes a GitHub Release.
 
+**Mac jobs.** GitHub has few Mac machines, so the Mac jobs run only for releases and
+when started by hand (`gh workflow run ci.yml --ref <branch>`). On pull requests and
+pushes to `main` they are skipped.
+
 ## Workflows
 
 | Workflow | Trigger | Purpose |
