@@ -1,8 +1,8 @@
 # CI/CD
 
 Wrapybara is a Swift/Xcode macOS app whose only dependency is the first-party
-[Updraft](https://github.com/L-K-M/Updraft) package. CI builds and tests it on
-every change, and the release workflow produces an unsigned, ad-hoc-codesigned `.app`
+[Updraft](https://github.com/L-K-M/Updraft) package. CI builds and tests it,
+and the release workflow produces an unsigned, ad-hoc-codesigned `.app`
 packaged as a `.zip` and `.dmg`, then publishes a GitHub Release.
 
 **Mac jobs.** GitHub has few Mac machines, so the Mac jobs run only for releases and
@@ -13,7 +13,7 @@ pushes to `main` they are skipped.
 
 | Workflow | Trigger | Purpose |
 | --- | --- | --- |
-| `.github/workflows/ci.yml` | Pull requests and pushes to `main` | Build and test the app with a pinned Xcode toolchain. |
+| `.github/workflows/ci.yml` | Pull requests and pushes to `main` (without the Mac job), manual dispatch | Build and test the app with a pinned Xcode toolchain. |
 | `.github/workflows/release.yml` | Pushing a `v*` tag (e.g. `v1.2.0`) | Build an unsigned `.app`, package `.zip` + `.dmg`, and publish a GitHub Release. |
 | `.github/workflows/zai-code-review.yml` | Pull requests from the same repo | Automated review. Skips silently when `ZAI_API_KEY` isn't configured. |
 
