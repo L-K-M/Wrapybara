@@ -66,6 +66,27 @@ final class WindowGeometryTests: XCTestCase {
                        rect(100, 100, 800, 600))
     }
 
+    func testStraddlingWindowOnlyMovesWhenPartOfTheDisplayIsMissing() {
+        let main = screen(0, 0, 1440, 900)
+        let adjacent = screen(1440, 0, 1920, 1080)
+        let saved = rect(1000, 100, 600, 500)
+        let geometry = WindowGeometry(frame: saved, screenFrame: main.frame, isFullScreen: false)
+
+        XCTAssertEqual(geometry.resolvedFrame(on: [adjacent, main]), saved)
+        XCTAssertEqual(geometry.resolvedFrame(on: [main]), rect(840, 100, 600, 500))
+        // A mirrored copy or a display moved past a gap cannot cover the lost strip.
+        XCTAssertEqual(geometry.resolvedFrame(on: [main, main]), rect(840, 100, 600, 500))
+        let moved = screen(1500, 0, 1920, 1080)
+        XCTAssertEqual(geometry.resolvedFrame(on: [main, moved]), rect(840, 100, 600, 500))
+    }
+
+    func testStraddlingWindowFitsAfterLosingTheDisplayOnTheLeft() {
+        let main = screen(-1440, 0, 1440, 900)
+        let geometry = WindowGeometry(frame: rect(-1700, 120, 940, 420),
+                                      screenFrame: main.frame, isFullScreen: true)
+        XCTAssertEqual(geometry.resolvedFrame(on: [main]), rect(-1440, 120, 940, 420))
+    }
+
     func testMissingScreenMovesTheWindowToTheScreenItOverlappedMost() {
         // Saved on a display that no longer exists, straddling (in dead-layout
         // coordinates) what are now two displays. It overlaps the right-hand one
