@@ -3,6 +3,23 @@ import XCTest
 
 final class BadgeFromTitleTests: XCTestCase {
 
+    func testCappedCountsCompeteWithExactCountsAcrossWindows() {
+        for titles in [["(99+) Inbox", "(5) Updates"], ["(5) Updates", "(99+) Inbox"]] {
+            XCTAssertEqual(BadgeFromTitle.dockBadge(for: titles), "99+")
+        }
+        XCTAssertEqual(BadgeFromTitle.dockBadge(for: ["(99+) Inbox", "(99) Updates"]), "99+")
+        XCTAssertEqual(BadgeFromTitle.dockBadge(for: ["(99+) Inbox", "(100) Updates"]), "100")
+        XCTAssertEqual(BadgeFromTitle.dockBadge(for: ["(12+) Chats", "Inbox (99+)"]), "99+")
+    }
+
+    func testMarkersYieldToAnyCountAndNoUnreadWindowClearsTheDock() {
+        XCTAssertEqual(BadgeFromTitle.dockBadge(for: ["• Updates", "(99+) Inbox"]), "99+")
+        XCTAssertEqual(BadgeFromTitle.dockBadge(for: ["• Updates", "(1,234) Inbox"]), "1234")
+        XCTAssertEqual(BadgeFromTitle.dockBadge(for: ["• Updates", "Inbox (0)"]), "•")
+        XCTAssertNil(BadgeFromTitle.dockBadge(for: ["Inbox (0)", "Report (2024)"]))
+        XCTAssertNil(BadgeFromTitle.dockBadge(for: []))
+    }
+
     // MARK: The common shapes
 
     func testLeadingParenthesisedCount() {
@@ -97,15 +114,5 @@ final class BadgeFromTitleTests: XCTestCase {
         XCTAssertTrue(BadgeFromTitle.isPlausibleGrouping("12,345,678", separatorCount: 2))
         XCTAssertFalse(BadgeFromTitle.isPlausibleGrouping("1,23", separatorCount: 1))
         XCTAssertFalse(BadgeFromTitle.isPlausibleGrouping("1234,5", separatorCount: 1))
-    }
-
-    // MARK: Numeric accessor
-
-    func testCountAccessor() {
-        XCTAssertEqual(BadgeFromTitle.count(for: "(42) Inbox"), 42)
-        // A capped or bullet badge has no integer to report.
-        XCTAssertNil(BadgeFromTitle.count(for: "(99+) Inbox"))
-        XCTAssertNil(BadgeFromTitle.count(for: "• Inbox"))
-        XCTAssertNil(BadgeFromTitle.count(for: "Inbox"))
     }
 }
