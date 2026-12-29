@@ -78,6 +78,22 @@ final class BoostCSSGeneratorTests: XCTestCase {
         XCTAssertFalse(css.contains("background-image: none"))
     }
 
+    func testEverythingReachLetsThePageAndIndividualElementsKeepTheirColors() {
+        var theme = BoostTheme.neutral
+        theme.colorReach = .everything
+        theme.backgroundColor = "#101014"
+        theme.textColor = "#eeeeee"
+        let heading = ElementStyle(selector: "h1", declarations: "color: #ff0000")
+        let css = BoostCSSGenerator.stylesheet(for: Boost(theme: theme, elementStyles: [heading]))
+
+        // The exclusions must add no specificity. Otherwise the transparent
+        // background beats html/body and the blanket text rule beats h1.
+        XCTAssertTrue(css.contains("*:where(:not(svg):not(svg *)) {\n  background-color: transparent !important;"))
+        XCTAssertTrue(css.contains("html, body {\n  background-color: #101014 !important;"))
+        XCTAssertTrue(css.contains("*:where(:not(a):not(svg):not(svg *)) {\n  color: #eeeeee !important;"))
+        XCTAssertTrue(css.contains("h1 {\n  color: #ff0000 !important;"))
+    }
+
     func testLinkRuleComesAfterTheBlanketTextRule() {
         var theme = BoostTheme.neutral
         theme.textColor = "#eeeeee"
