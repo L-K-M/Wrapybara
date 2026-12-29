@@ -29,12 +29,24 @@ enum BadgeFromTitle {
         return nil
     }
 
-    /// The numeric badge for `title` as an integer, for callers that want to compare
-    /// counts rather than display them. `nil` when there is no count (including when
-    /// the badge is the bullet marker or a capped `99+`).
-    static func count(for title: String?) -> Int? {
-        guard let badge = badge(for: title) else { return nil }
-        return Int(badge)
+    /// The one badge the Dock shows for all windows: the highest count any of
+    /// their titles reports.
+    ///
+    /// `99+` means at least 99, so it beats an exact 99 but not 100. The bullet
+    /// only shows when no window has a count.
+    static func dockBadge(for titles: [String]) -> String? {
+        var best: String?
+        var highest = 0
+        for title in titles {
+            guard let badge = badge(for: title) else { continue }
+            let isCapped = badge.hasSuffix("+")
+            let count = Int(isCapped ? badge.dropLast() : badge[...]) ?? 0
+            if best == nil || count > highest || (count == highest && isCapped) {
+                best = badge
+                highest = count
+            }
+        }
+        return best
     }
 
     // MARK: Parsing
