@@ -191,22 +191,22 @@ enum BoostCSSGenerator {
             }
         }
 
-        // 2. Colors. Use :where() to keep the exclusions at zero specificity.
-        // The page background and later element overrides must win even when
-        // they use a single tag selector.
+        // 2. Colors. With :where() the blanket rules weigh as much as one tag. The
+        // page background and picked elements come later and win, but a site's own
+        // `p { color: … !important }` doesn't.
         if let background = sanitizedColor(theme.backgroundColor) {
             if theme.colorReach == .everything {
                 // Clear every element's own background so the root color shows
                 // through. `background-color` only — the `background` shorthand
                 // would also drop background *images*, and sites draw logos and
                 // icons that way.
-                rules.append("*:where(:not(svg):not(svg *)) {\n  background-color: transparent !important;\n}")
+                rules.append("*:not(svg):where(:not(svg *)) {\n  background-color: transparent !important;\n}")
             }
             rules.append("html, body {\n  background-color: \(background) !important;\n}")
         }
         if let text = sanitizedColor(theme.textColor) {
             if theme.colorReach == .everything {
-                rules.append("*:where(:not(a):not(svg):not(svg *)) {\n  color: \(text) !important;\n}")
+                rules.append("*:not(svg):where(:not(a):not(svg *)) {\n  color: \(text) !important;\n}")
             }
             rules.append("html, body {\n  color: \(text) !important;\n}")
         }
